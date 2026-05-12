@@ -1,0 +1,17 @@
+# .NET build output
+demo/bin/
+demo/obj/
+
+# VS / Rider IDE
+.vs/
+.idea/
+*.user
+
+# macOS
+.DS_Store
+Thumbs.db
+
+# Secrets / local config
+appsettings.Development.json
+*.local.json
+.nvm

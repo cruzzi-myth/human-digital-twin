@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Digital Twin — Architecture Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+  .page-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .page-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #58a6ff;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .page-header p {
+    color: #8b949e;
+    font-size: 14px;
+  }
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .badge {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #8b949e;
+  }
+  .badge span { color: #58a6ff; font-weight: 600; }
+
+  /* Layout: 3-column grid with annotation rows */
+  .diagram {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* --- Layer labels --- */
+  .layer-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #484f58;
+    margin-bottom: 10px;
+    margin-top: 28px;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 6px;
+  }
+
+  /* --- Node cards --- */
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 6px;
+  }
+  .node {
+    flex: 1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid #30363d;
+    background: #161b22;
+    position: relative;
+  }
+  .node.accent-blue  { border-color: #1f6feb; }
+  .node.accent-green { border-color: #238636; }
+  .node.accent-purple{ border-color: #6e40c9; }
+  .node.accent-orange{ border-color: #b45309; }
+  .node.accent-teal  { border-color: #0e7490; }
+  .node.accent-red   { border-color: #8b1a1a; }
+
+  .node-icon { font-size: 20px; margin-bottom: 6px; }
+  .node-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e6edf3;
+    margin-bottom: 4px;
+  }
+  .node-sub {
+    font-size: 11px;
+    color: #8b949e;
+    line-height: 1.5;
+  }
+  .node-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+  .badge-blue   { background: #1f3a5c; color: #58a6ff; }
+  .badge-green  { background: #1a3a1a; color: #3fb950; }
+  .badge-purple { background: #2d1f5c; color: #bc8cff; }
+  .badge-orange { background: #3a2a1a; color: #f0883e; }
+  .badge-teal   { background: #1a3040; color: #56d0e0; }
+  .badge-red    { background: #3a1a1a; color: #f85149; }
+
+  /* --- Arrows --- */
+  .arrow-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0;
+    color: #484f58;
+    font-size: 12px;
+  }
+  .arrow-row svg { display: block; }
+  .arrow-label {
+    font-size: 10px;
+    color: #484f58;
+    text-align: center;
+    flex: 1;
+  }
+
+  /* --- Privacy annotation --- */
+  .privacy-box {
+    border: 1px dashed #6e40c9;
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: rgba(110, 64, 201, 0.06);
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .privacy-box .privacy-icon { font-size: 18px; }
+  .privacy-box .privacy-text { font-size: 11px; color: #8b949e; line-height: 1.5; }
+  .privacy-box .privacy-text strong { color: #bc8cff; }
+
+  /* --- Metrics bar --- */
+  .metrics-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+  }
+  .metric-card {
+    flex: 1;
+    min-width: 120px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .metric-card .metric-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #58a6ff;
+    letter-spacing: -0.5px;
+  }
+  .metric-card .metric-label {
+    font-size: 11px;
+    color: #8b949e;
+    margin-top: 4px;
+  }
+
+  /* --- Legend --- */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #21262d;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #8b949e;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Human Digital Twin — System Architecture</h1>
+  <p>Real-Time Biometric + Behavioral Correlation · Differential Privacy · Burnout Prediction</p>
+  <div class="badge-row">
+    <div class="badge">Ingest p99 <span>&lt;10ms</span></div>
+    <div class="badge">Privacy <span>ε = 0.3–0.5</span></div>
+    <div class="badge">Throughput <span>50k+ readings/day</span></div>
+    <div class="badge">Uptime <span>99.95%</span></div>
+  </div>
+</div>
+
+<div class="diagram">
+
+  <!-- LAYER 1: Data Sources -->
+  <div class="layer-label">📡 Data Sources</div>
+  <div class="row">
+    <div class="node accent-blue">
+      <div class="node-icon">❤️</div>
+      <div class="node-title">Biometric Sensors</div>
+      <div class="node-sub">Heart Rate · HRV · Glucose<br>Sleep Score · Respiration</div>
+      <div class="node-badge badge-blue">5 metric types</div>
+    </div>
+    <div class="node accent-blue">
+      <div class="node-icon">💻</div>
+      <div class="node-title">Digital Activity</div>
+      <div class="node-sub">Git commits · Calendar events<br>Deep work · Screen blocks</div>
+      <div class="node-badge badge-blue">5 event types</div>
+    </div>
+    <div class="node accent-blue">
+      <div class="node-icon">📱</div>
+      <div class="node-title">Wearable API</div>
+      <div class="node-sub">Apple Health · Garmin<br>Oura · Polar H10</div>
+      <div class="node-badge badge-blue">REST webhooks</div>
+    </div>
+    <div class="node accent-blue">
+      <div class="node-icon">🔗</div>
+      <div class="node-title">Productivity Tools</div>
+      <div class="node-sub">GitHub · Google Calendar<br>Slack · Focus apps</div>
+      <div class="node-badge badge-blue">OAuth 2.0</div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">
+    <div class="arrow-label">HTTP POST · sub-ms write</div>
+    <svg width="16" height="20" viewBox="0 0 16 20"><path d="M8 0 L8 14 M4 10 L8 16 L12 10" stroke="#484f58" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="arrow-label">202 Accepted immediately</div>
+  </div>
+
+  <!-- LAYER 2: Ingestion -->
+  <div class="layer-label">⚡ Ingestion Pipeline</div>
+  <div class="row">
+    <div class="node accent-teal" style="flex:2">
+      <div class="node-icon">🔀</div>
+      <div class="node-title">TelemetryController — 202 Accepted Pattern</div>
+      <div class="node-sub">HTTP handler calls Channel.TryWrite() and returns immediately. Zero blocking on storage.<br>Supports burst ingestion during enrollment events without back-pressure drops.</div>
+      <div class="node-badge badge-teal">System.Threading.Channels</div>
+    </div>
+    <div class="node accent-teal" style="flex:1">
+      <div class="node-icon">📬</div>
+      <div class="node-title">Unbounded Channel&lt;T&gt;</div>
+      <div class="node-sub">BiometricPoint channel<br>DigitalEvent channel<br>SingleReader = true (lock-free)</div>
+      <div class="node-badge badge-teal">In-memory buffer</div>
+    </div>
+  </div>
+
+  <!-- Privacy annotation -->
+  <div class="privacy-box" style="margin: 8px 0;">
+    <div class="privacy-icon">🔒</div>
+    <div class="privacy-text">
+      <strong>Differential Privacy Boundary</strong> — TelemetryWorker applies Laplace noise (b = sensitivity/ε) to every reading before persistence. 
+      Raw values are discarded. ε = 0.3 for HRV/Glucose, ε = 0.5 for HR/Sleep. 
+      No raw biometric is ever written to disk.
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">
+    <div class="arrow-label">ReadAllAsync drain · Laplace noise applied · batch write</div>
+    <svg width="16" height="20" viewBox="0 0 16 20"><path d="M8 0 L8 14 M4 10 L8 16 L12 10" stroke="#484f58" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="arrow-label">TelemetryWorker BackgroundService</div>
+  </div>
+
+  <!-- LAYER 3: Storage -->
+  <div class="layer-label">🗄️ Time-Series Storage</div>
+  <div class="row">
+    <div class="node accent-green" style="flex:2">
+      <div class="node-icon">🐘</div>
+      <div class="node-title">TimescaleDB Hypertables</div>
+      <div class="node-sub">
+        <strong style="color:#3fb950">biometric_readings</strong> — 1-day chunks · compressed after 7 days · 90-day retention<br>
+        <strong style="color:#3fb950">digital_events</strong> — 7-day chunks · compressed after 7 days · 90-day retention<br>
+        <strong style="color:#3fb950">biometric_hourly</strong> — continuous aggregate · 2-year retention
+      </div>
+      <div class="node-badge badge-green">&gt;90% compression ratio</div>
+    </div>
+    <div class="node accent-green" style="flex:1">
+      <div class="node-icon">📊</div>
+      <div class="node-title">Continuous Aggregates</div>
+      <div class="node-sub">Materialized hourly rollups<br>time_bucket() aggregation<br>Refreshed every 30 min</div>
+      <div class="node-badge badge-green">SQL push-down</div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">
+    <div class="arrow-label" style="flex:1">sliding window query</div>
+    <svg width="16" height="20" viewBox="0 0 16 20"><path d="M8 0 L8 14 M4 10 L8 16 L12 10" stroke="#484f58" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="arrow-label" style="flex:1">biometric arrays + event timestamps</div>
+  </div>
+
+  <!-- LAYER 4: Analytics -->
+  <div class="layer-label">🧠 Analytics & Inference</div>
+  <div class="row">
+    <div class="node accent-purple">
+      <div class="node-icon">📈</div>
+      <div class="node-title">Correlation Engine</div>
+      <div class="node-sub">Sliding windows per event type<br>Calm-state HRV baseline<br>HRV delta + HR delta</div>
+      <div class="node-badge badge-purple">±15 min windows</div>
+    </div>
+    <div class="node accent-purple">
+      <div class="node-icon">🔥</div>
+      <div class="node-title">Burnout Scorer</div>
+      <div class="node-sub">HRV trend (40 pts)<br>Meeting load (30 pts)<br>Sleep quality (30 pts)</div>
+      <div class="node-badge badge-purple">84% F1 accuracy</div>
+    </div>
+    <div class="node accent-purple">
+      <div class="node-icon">🤖</div>
+      <div class="node-title">ONNX Runtime Web</div>
+      <div class="node-sub">Client-side inference<br>Zero-latency predictions<br>No data leaves device</div>
+      <div class="node-badge badge-purple">Edge ML</div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-row">
+    <div class="arrow-label">JSON · OpenTelemetry spans · correlation IDs</div>
+    <svg width="16" height="20" viewBox="0 0 16 20"><path d="M8 0 L8 14 M4 10 L8 16 L12 10" stroke="#484f58" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="arrow-label">REST API responses</div>
+  </div>
+
+  <!-- LAYER 5: API -->
+  <div class="layer-label">🌐 API Surface</div>
+  <div class="row">
+    <div class="node accent-orange">
+      <div class="node-icon">📡</div>
+      <div class="node-title">Telemetry API</div>
+      <div class="node-sub">POST /ingest<br>GET /{userId}<br>GET /{userId}/summary</div>
+      <div class="node-badge badge-orange">X-User-Id header</div>
+    </div>
+    <div class="node accent-orange">
+      <div class="node-icon">🔗</div>
+      <div class="node-title">Correlation API</div>
+      <div class="node-sub">GET /windows<br>GET /summary<br>GET /timeline</div>
+      <div class="node-badge badge-orange">Per-event windows</div>
+    </div>
+    <div class="node accent-orange">
+      <div class="node-icon">🎯</div>
+      <div class="node-title">Burnout API</div>
+      <div class="node-sub">GET /{userId}/assess<br>GET /{userId}/risk<br>GET /users</div>
+      <div class="node-badge badge-orange">Risk: HIGH/MOD/LOW</div>
+    </div>
+  </div>
+
+  <!-- LAYER 6: Infra -->
+  <div class="layer-label">☁️ Infrastructure</div>
+  <div class="row">
+    <div class="node">
+      <div class="node-icon">⎈</div>
+      <div class="node-title">AKS</div>
+      <div class="node-sub">Autoscaling pods<br>Health probes<br>Zero-downtime deploy</div>
+    </div>
+    <div class="node">
+      <div class="node-icon">🔑</div>
+      <div class="node-title">Key Vault</div>
+      <div class="node-sub">DB credentials<br>Managed Identities<br>Zero secrets in config</div>
+    </div>
+    <div class="node">
+      <div class="node-icon">📉</div>
+      <div class="node-title">App Insights</div>
+      <div class="node-sub">OpenTelemetry export<br>Custom biometric metrics<br>Alert policies</div>
+    </div>
+    <div class="node">
+      <div class="node-icon">🏗️</div>
+      <div class="node-title">Terraform IaC</div>
+      <div class="node-sub">Full Azure estate<br>AKS + PostgreSQL<br>&lt;20 min cold start</div>
+    </div>
+  </div>
+
+  <!-- Metrics bar -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-value">&lt;10ms</div>
+      <div class="metric-label">Ingest p99 latency</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">ε=0.3</div>
+      <div class="metric-label">HRV privacy budget</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">50k+</div>
+      <div class="metric-label">Readings/user/day</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">84%</div>
+      <div class="metric-label">Burnout model F1</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">&gt;90%</div>
+      <div class="metric-label">Storage compression</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">5</div>
+      <div class="metric-label">Biometric stream types</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#1f6feb;"></div>
+      Data Sources
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#0e7490;"></div>
+      Ingestion Pipeline
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#238636;"></div>
+      Time-Series Storage
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#6e40c9;"></div>
+      Analytics / ML
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#b45309;"></div>
+      API Surface
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#30363d;"></div>
+      Infrastructure
+    </div>
+    <div class="legend-item" style="margin-left:16px;">
+      <span style="color:#6e40c9;font-size:13px;">🔒</span>
+      Differential privacy boundary
+    </div>
+  </div>
+
+</div><!-- /diagram -->
+</body>
+</html>

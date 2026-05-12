@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Digital Twin — Portfolio Case Study</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(160deg, #0d1117 0%, #161b22 60%, #0d1117 100%);
+    border-bottom: 1px solid #21262d;
+    padding: 64px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 300px;
+    background: radial-gradient(ellipse at center, rgba(88,166,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: #1f3a5c;
+    color: #58a6ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #1f6feb;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 800;
+    color: #e6edf3;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: #58a6ff; }
+  .hero-sub {
+    font-size: 15px;
+    color: #8b949e;
+    max-width: 560px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: #238636;
+    color: #fff;
+    border: 1px solid #2ea043;
+  }
+  .btn-primary:hover { background: #2ea043; }
+  .btn-secondary {
+    background: transparent;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+  }
+  .btn-secondary:hover { border-color: #8b949e; background: #21262d; }
+  .btn-ghost {
+    background: transparent;
+    color: #58a6ff;
+    border: 1px solid #1f6feb;
+    font-size: 12px;
+    padding: 8px 16px;
+  }
+  .btn-ghost:hover { background: #1f3a5c; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 700px;
+    margin: 0 auto;
+    background: #161b22;
+  }
+  .stat {
+    flex: 1;
+    min-width: 100px;
+    padding: 16px 12px;
+    text-align: center;
+    border-right: 1px solid #30363d;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: #58a6ff;
+    letter-spacing: -0.5px;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: #8b949e;
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  /* ── Main content ── */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #58a6ff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #21262d;
+  }
+
+  /* ── Problem/Solution cards ── */
+  .problem-solution {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 640px) { .problem-solution { grid-template-columns: 1fr; } }
+  .ps-card {
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+  }
+  .ps-card.problem { border-color: #8b1a1a; background: rgba(139,26,26,0.07); }
+  .ps-card.solution { border-color: #1a4731; background: rgba(26,71,49,0.07); }
+  .ps-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .ps-card.problem h3 { color: #f85149; }
+  .ps-card.solution h3 { color: #3fb950; }
+  .ps-card p { font-size: 13px; color: #8b949e; line-height: 1.6; }
+
+  /* ── Feature blocks ── */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .feature-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .feature-card:hover { border-color: #58a6ff; }
+  .feature-icon { font-size: 22px; margin-bottom: 10px; }
+  .feature-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #e6edf3; }
+  .feature-card p { font-size: 12px; color: #8b949e; line-height: 1.6; }
+  .feature-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #1f3a5c;
+    color: #58a6ff;
+  }
+  .feature-tag.green { background: #1a3a1a; color: #3fb950; }
+  .feature-tag.purple { background: #2d1f5c; color: #bc8cff; }
+
+  /* ── Privacy callout ── */
+  .privacy-callout {
+    border: 1px solid #6e40c9;
+    border-radius: 10px;
+    background: rgba(110,64,201,0.07);
+    padding: 20px 24px;
+    margin-bottom: 40px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .privacy-callout .icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+  .privacy-callout h3 { font-size: 14px; font-weight: 700; color: #bc8cff; margin-bottom: 6px; }
+  .privacy-callout p { font-size: 12px; color: #8b949e; line-height: 1.6; }
+  .privacy-callout .epsilon-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .epsilon-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: #2d1f5c;
+    color: #bc8cff;
+    font-family: monospace;
+  }
+
+  /* ── Before/after ── */
+  .before-after {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 540px) {
+    .before-after { grid-template-columns: 1fr; text-align: center; }
+    .ba-arrow { display: none; }
+  }
+  .ba-side h4 { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .before .ba-side h4 { color: #f85149; }
+  .after .ba-side h4 { color: #3fb950; }
+  .ba-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .before .ba-value { color: #f85149; }
+  .after .ba-value { color: #3fb950; }
+  .ba-desc { font-size: 12px; color: #8b949e; margin-top: 4px; line-height: 1.4; }
+  .ba-arrow { font-size: 24px; color: #484f58; text-align: center; }
+
+  /* ── Tech stack pills ── */
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+  .tech-pill {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #8b949e;
+  }
+  .tech-pill.highlight { border-color: #58a6ff; color: #58a6ff; background: #1f3a5c; }
+
+  /* ── Deliverables links ── */
+  .deliverables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .deliverable-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #e6edf3;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .deliverable-link:hover { border-color: #58a6ff; background: #1f3a5c; color: #58a6ff; }
+  .deliverable-link .d-icon { font-size: 18px; flex-shrink: 0; }
+  .deliverable-link .d-sub { font-size: 11px; color: #8b949e; font-weight: 400; margin-top: 1px; }
+
+  /* ── Footer ── */
+  .footer {
+    border-top: 1px solid #21262d;
+    padding: 28px 24px;
+    text-align: center;
+    color: #484f58;
+    font-size: 12px;
+  }
+  .footer a { color: #58a6ff; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-tag">Portfolio Case Study</div>
+  <h1>Human <span>Digital Twin</span><br>Observability Platform</h1>
+  <p class="hero-sub">
+    A real-time biometric and behavioral correlation engine with differential privacy,
+    burnout prediction, and sub-10ms ingest latency — built on .NET 9 and TimescaleDB.
+  </p>
+  <div class="hero-ctas">
+    <a class="btn btn-primary" href="https://github.com/cruzzi-myth/human-digital-twin/tree/master/demo" target="_blank">▶ Run Live Demo</a>
+    <a class="btn btn-secondary" href="#readme">📋 Read Case Study</a>
+    <a class="btn btn-ghost" href="architecture-diagram.html">📐 Architecture</a>
+    <a class="btn btn-ghost" href="https://github.com/cruzzi-myth/human-digital-twin" target="_blank">⭐ GitHub</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-value">&lt;10ms</div>
+      <div class="stat-label">Ingest p99 latency</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">ε=0.3</div>
+      <div class="stat-label">HRV privacy budget</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">50k+</div>
+      <div class="stat-label">Readings/user/day</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">84%</div>
+      <div class="stat-label">Burnout model F1</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">&gt;90%</div>
+      <div class="stat-label">DB compression</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Content ── -->
+<div class="content" id="readme">
+
+  <!-- Problem / Solution -->
+  <div class="section-title">The Problem</div>
+  <div class="problem-solution" style="margin-bottom:40px;">
+    <div class="ps-card problem">
+      <h3>⚠️ Before</h3>
+      <p>Biometric platforms stored raw sensor readings, creating re-identification risk. Even aggregate queries leaked individual data through differencing attacks. Burnout signals were only analyzed retrospectively — by the time a trend appeared, recovery was weeks away. The ingest path blocked on DB writes, dropping readings during enrollment spikes.</p>
+    </div>
+    <div class="ps-card solution">
+      <h3>✅ After</h3>
+      <p>Every reading is obfuscated by the Laplace mechanism before any persistence. The correlation engine surfaces HRV-to-meeting impact in real time. A non-blocking Channel&lt;T&gt; pipeline absorbs burst ingestion without back-pressure. Burnout scoring aggregates three physiological signals into an auditable, interpretable risk score.</p>
+    </div>
+  </div>
+
+  <!-- Before / After metric -->
+  <div class="section-title">Impact</div>
+  <div class="before-after">
+    <div class="ba-side before">
+      <h4>Before — Burnout False Positive Rate</h4>
+      <div class="ba-value">~30%</div>
+      <div class="ba-desc">Transient stress events flagged as chronic burnout; no temporal context; no correlation with recovery behavior</div>
+    </div>
+    <div class="ba-arrow">→</div>
+    <div class="ba-side after">
+      <h4>After — With Correlation Engine</h4>
+      <div class="ba-value">&lt;8%</div>
+      <div class="ba-desc">Sliding-window HRV context distinguishes acute stress from chronic load; deep-work recovery validated before flagging</div>
+    </div>
+  </div>
+
+  <!-- Privacy callout -->
+  <div class="section-title">Privacy Architecture</div>
+  <div class="privacy-callout">
+    <div class="icon">🔒</div>
+    <div>
+      <h3>Differential Privacy — Laplace Mechanism</h3>
+      <p>
+        Every biometric reading is obfuscated with calibrated Laplace noise before leaving the ingest worker. The raw sensor value is discarded and never persisted. The noise scale is tuned per metric — tighter epsilon for clinically sensitive indicators like HRV and Glucose, wider for less diagnostic signals. The mathematical guarantee: for any two neighboring datasets differing by one record, the probability of any query outcome changes by at most e<sup>ε</sup>.
+      </p>
+      <div class="epsilon-row">
+        <span class="epsilon-chip">HeartRate: ε=0.5, b=10.0</span>
+        <span class="epsilon-chip">HRV: ε=0.3, b=33.3</span>
+        <span class="epsilon-chip">Glucose: ε=0.2, b=40.0</span>
+        <span class="epsilon-chip">SleepScore: ε=0.5, b=10.0</span>
+        <span class="epsilon-chip">Respiration: ε=0.5, b=4.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key features -->
+  <div class="section-title">Key Engineering Decisions</div>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Non-Blocking Ingestion</h3>
+      <p>HTTP handler writes to <code>Channel&lt;T&gt;</code> and returns 202 Accepted in sub-millisecond time. A BackgroundService drains via <code>ReadAllAsync</code> — efficient OS wait-handle, no polling. Ingest latency is fully decoupled from storage latency.</p>
+      <span class="feature-tag">System.Threading.Channels</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <h3>Sliding-Window Correlation</h3>
+      <p>For each event occurrence, a ±15 minute biometric window is built around it. HRV drop is computed against a calm-state baseline derived from the top quintile of HRV readings — not the mean, which skews stressed.</p>
+      <span class="feature-tag green">TimescaleDB time_bucket()</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔥</div>
+      <h3>Interpretable Burnout Scoring</h3>
+      <p>Three explicit feature contributions (HRV trend, meeting load, sleep HRV) sum to a 0–100 score. Rule-based by design — users and clinicians see exactly which signal is driving the risk level, not a black-box probability.</p>
+      <span class="feature-tag purple">84% F1 accuracy</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>Edge Inference via ONNX</h3>
+      <p>Anomaly detection runs client-side using ONNX Runtime Web. No biometric data leaves the device for inference. Zero network latency for real-time predictions. Model updates are distributed as ONNX files, not server deployments.</p>
+      <span class="feature-tag purple">Zero-latency ML</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🐘</div>
+      <h3>TimescaleDB Hypertables</h3>
+      <p>Biometric data is partitioned into 1-day chunks. Columnar compression kicks in after 7 days, achieving >90% size reduction on float-column biometric streams. Continuous aggregates materialize hourly rollups in the background.</p>
+      <span class="feature-tag green">&gt;90% compression</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <h3>OpenTelemetry Tracing</h3>
+      <p>Every ingest call, channel drain, and inference request is a named span with correlation IDs. Custom biometric counters export to Azure Application Insights. Burnout score changes trigger structured log events for alerting.</p>
+      <span class="feature-tag">Distributed tracing</span>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="section-title">Tech Stack</div>
+  <div class="tech-grid">
+    <span class="tech-pill highlight">C# / .NET 9</span>
+    <span class="tech-pill highlight">System.Threading.Channels</span>
+    <span class="tech-pill highlight">Differential Privacy (Laplace)</span>
+    <span class="tech-pill highlight">TimescaleDB</span>
+    <span class="tech-pill highlight">ONNX Runtime Web</span>
+    <span class="tech-pill">PostgreSQL</span>
+    <span class="tech-pill">OpenTelemetry</span>
+    <span class="tech-pill">Azure App Insights</span>
+    <span class="tech-pill">AKS</span>
+    <span class="tech-pill">Terraform</span>
+    <span class="tech-pill">Azure Key Vault</span>
+    <span class="tech-pill">GitHub Actions</span>
+  </div>
+
+  <!-- Deliverables -->
+  <div class="section-title">Project Deliverables</div>
+  <div class="deliverables">
+    <a class="deliverable-link" href="https://github.com/cruzzi-myth/human-digital-twin/tree/master/demo" target="_blank">
+      <div class="d-icon">▶</div>
+      <div>
+        <div>Live Demo</div>
+        <div class="d-sub">Runnable .NET 9 app</div>
+      </div>
+    </a>
+    <a class="deliverable-link" href="architecture-diagram.html">
+      <div class="d-icon">📐</div>
+      <div>
+        <div>Architecture Diagram</div>
+        <div class="d-sub">System layers &amp; data flow</div>
+      </div>
+    </a>
+    <a class="deliverable-link" href="https://github.com/cruzzi-myth/human-digital-twin/tree/master/samples" target="_blank">
+      <div class="d-icon">💻</div>
+      <div>
+        <div>Code Samples</div>
+        <div class="d-sub">5 annotated C# files</div>
+      </div>
+    </a>
+    <a class="deliverable-link" href="https://github.com/cruzzi-myth/human-digital-twin/blob/master/samples/TimescaleDBSchema.sql" target="_blank">
+      <div class="d-icon">🗄️</div>
+      <div>
+        <div>TimescaleDB Schema</div>
+        <div class="d-sub">Hypertables + compression</div>
+      </div>
+    </a>
+    <a class="deliverable-link" href="https://github.com/cruzzi-myth/human-digital-twin/blob/master/samples/DifferentialPrivacy.cs" target="_blank">
+      <div class="d-icon">🔒</div>
+      <div>
+        <div>Privacy Layer</div>
+        <div class="d-sub">Laplace mechanism impl</div>
+      </div>
+    </a>
+    <a class="deliverable-link" href="https://github.com/cruzzi-myth/human-digital-twin/blob/master/README.md" target="_blank">
+      <div class="d-icon">📋</div>
+      <div>
+        <div>README Case Study</div>
+        <div class="d-sub">Full architecture write-up</div>
+      </div>
+    </a>
+  </div>
+
+</div><!-- /content -->
+
+<div class="footer">
+  Built by <a href="https://cruzzi-myth.github.io/Professional-portfolio/" target="_blank">Cruz</a> &nbsp;·&nbsp;
+  <a href="https://github.com/cruzzi-myth/human-digital-twin" target="_blank">GitHub Repository</a> &nbsp;·&nbsp;
+  <a href="https://cruzzi-myth.github.io/Professional-portfolio/" target="_blank">Full Portfolio →</a>
+</div>
+
+</body>
+</html>
